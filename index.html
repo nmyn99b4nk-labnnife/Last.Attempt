@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خارطة طريق المحارب | Tarnished Pathway</title>
+    <!-- Tailwind CSS & Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Tajawal', 'Cinzel', serif;
+            background-color: #0b0d11;
+            color: #c5c6c7;
+        }
+        .golden-border {
+            border-image: linear-gradient(to right, #3f351d, #c5a85c, #3f351d) 1;
+        }
+        .elden-shadow {
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+        }
+        .glow-gold:hover {
+            box-shadow: 0 0 15px rgba(197, 168, 92, 0.3);
+        }
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0d11;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f351d;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden p-4 md:p-8 selection:bg-amber-900 selection:text-amber-200">
+
+    <!-- Header Banner -->
+    <header class="max-w-6xl w-full mx-auto text-center mb-8 border-b golden-border pb-6">
+        <h1 class="text-3xl md:text-5xl font-black tracking-widest text-amber-500/80 drop-shadow-[0_2px_10px_rgba(245,158,11,0.2)] mb-2 font-[Cinzel]">
+            TARNISHED PATHWAY
+        </h1>
+        <p class="text-sm md:text-base text-stone-400 font-medium tracking-wide">
+            "انهض أيها البطل.. ولتُرشدك شعلة المعرفة في مسيرتك الدراسية"
+        </p>
+        
+        <!-- Overall Progress -->
+        <div class="mt-6 max-w-md mx-auto bg-stone-900/80 p-4 rounded-lg border border-stone-800/80 shadow-2xl">
+            <div class="flex justify-between text-xs text-amber-500/70 mb-2 font-bold">
+                <span>رونات الإنجاز العامة (Rune Progress)</span>
+                <span id="overall-percentage">0%</span>
+            </div>
+            <div class="w-full bg-stone-950 h-3 rounded-full overflow-hidden border border-stone-800 p-[1px]">
+                <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-amber-700 via-amber-500 to-yellow-500 rounded-full transition-all duration-1000 shadow-[0_0_10px_rgba(245,158,11,0.5)]" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl w-full mx-auto flex-grow grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <!-- Sidebar Menu: Subjects -->
+        <aside class="lg:col-span-1 flex flex-col gap-3">
+            <h2 class="text-sm font-bold text-stone-500 tracking-wider uppercase mb-2 border-r-2 border-amber-600/40 pr-2">اختر المادة الدراسية</h2>
+            <div id="subject-navigation" class="flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible gap-2 pb-2 lg:pb-0">
+                <!-- Dynamically generated buttons will go here -->
+            </div>
+        </aside>
+
+        <!-- Dynamic Content Area -->
+        <section class="lg:col-span-3 bg-[#11141a]/90 rounded-xl border border-stone-800/60 p-6 shadow-2xl flex flex-col gap-6 relative">
+            
+            <!-- Active Subject Title & Custom Icon Banner -->
+            <div id="subject-banner" class="flex items-center gap-4 border-b border-stone-800/80 pb-4 transition-all duration-500">
+                <span id="subject-icon" class="text-4xl p-3 rounded-lg bg-stone-900/60 shadow-inner"></span>
+                <div>
+                    <h2 id="subject-title" class="text-2xl font-bold text-stone-200"></h2>
+                    <p id="subject-desc" class="text-xs text-stone-500 mt-1"></p>
+                </div>
+            </div>
+
+            <!-- Horizontal Chapter Pages/Tabs -->
+            <div>
+                <h3 class="text-xs font-bold text-stone-500 mb-3 uppercase tracking-wider">الفصول الدراسية (تصفح كل فصل بصفحة مستقلة):</h3>
+                <div id="chapter-navigation" class="flex flex-wrap gap-2">
+                    <!-- Dynamically generated chapter tabs -->
+                </div>
+            </div>
+
+            <hr class="border-stone-800/60 my-2">
+
+            <!-- Active Chapter Content Page -->
+            <div id="active-chapter-page" class="flex-grow flex flex-col justify-between gap-6 transition-opacity duration-300">
+                
+                <!-- Days Container -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="days-grid">
+                    <!-- Cards representing specific days of this chapter -->
+                </div>
+
+                <!-- Lore Quote Footer for Motivation -->
+                <div class="mt-8 p-4 rounded-lg bg-stone-900/30 border border-stone-800/40 text-center">
+                    <p id="lore-quote" class="text-xs italic text-stone-500 font-medium"></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-8 text-xs text-stone-600 tracking-wider font-mono">
+        &copy; 2026 TARNISHED ROADMAP. DESIGNED WITH ROYAL GRACE.
+    </footer>
+
+    <!-- Interactive JS App State & Render -->
+    <script>
+        // Full Schedule Structure
+        const scheduleData = {
+            physics: {
+                title: "الفيزياء",
+                desc: "دراسة قوى الجاذبية النجمية وتدفق الطاقة (مستوحى من رادان وسحر الجاذبية)",
+                icon: "☄️",
+                themeClass: "physics-theme",
+                accentColor: "#6d28d9", // Cosmic Purple
+                quote: "أتقن مهارات فيزياء الكون وكأنك تتحكم بالجاذبية ذاتها كـ Starscourge Radahn.",
+                chapters: [
+                    { name: "الفصل الأول", days: ["15/07", "16/07", "17/07"] },
+                    { name: "الفصل الثاني", days: ["18/07", "19/07", "20/07"] },
+                    { name: "الفصل الثالث", days: ["21/07", "22/07", "23/07"] },
+                    { name: "الفصل الرابع", days: ["24/07", "25/07"] },
+                    { name: "الفصل الخامس", days: ["26/07", "27/07"] },
+                    { name: "الفصل السادس", days: ["28/07", "29/07"] },
+                    { name: "المراجعة الشاملة", days: ["30/07", "31/07"] }
+                ]
+            },
+            math: {
+                title: "الرياضيات",
+                desc: "سحر الترتيب الهندسي والمصفوفات اللانهائية (مستوحى من أكاديمية رايا لوكاريا)",
+                icon: "🔮",
+                themeClass: "math-theme",
+                accentColor: "#0e7490", // Glintstone Blue
+                quote: "العقل الرياضي المنظم سلاحٌ أقوى من أعظم تعاويذ Glintstone.",
+                chapters: [
+                    { name: "الفصل الأول", days: ["01/08", "02/08"] },
+                    { name: "الفصل الثاني", days: ["03/08", "04/08"] },
+                    { name: "الفصل الثالث", days: ["05/08", "06/08", "07/08"] },
+                    { name: "الفصل الرابع", days: ["08/08"] },
+                    { name: "الفصل الخامس", days: ["09/08"] }
+                ]
+            },
+            biology: {
+                title: "الأحياء",
+                desc: "تحليل بنية الخلايا وتركيب الحياة العضوية (مستوحى من شجرة الـ Haligtree والـ Scarlet Rot المروض)",
+                icon: "🌿",
+                themeClass: "biology-theme",
+                accentColor: "#15803d", // Sage / Moss Green
+                quote: "افهم أسرار الجسد، لتقف ثابتاً في وجه المعارك كبطل لا يعرف الهزيمة.",
+                chapters: [
+                    { name: "الفصل الأول", days: ["10/08", "11/08", "12/08"] },
+                    { name: "الفصل الثاني", days: ["13/08", "14/08", "15/08"] },
+                    { name: "الفصل الثالث", days: ["16/08", "17/08", "18/08"] },
+                    { name: "الفصل الخامس", days: ["19/08", "20/08", "21/08"] }
+                ]
+            },
+            arabic: {
+                title: "قواعد اللغة العربية",
+                desc: "قوانين الصياغة وبلاغة الحوار (مستوحى من الـ Roundtable Hold وقوانين النظام الذهبي القديم)",
+                icon: "📜",
+                themeClass: "arabic-theme",
+                accentColor: "#78716c", // Slate Stone
+                quote: "الكلمة سلاح بليغ، تدرّب عليها كمن يصقل سيفاً أسطورياً في الحصن القديم.",
+                chapters: [
+                    { name: "الفصل الأول", days: ["22/08"] },
+                    { name: "الفصل الثاني", days: ["23/08"] },
+                    { name: "الفصل الثالث", days: ["24/08"] },
+                    { name: "الفصل الرابع", days: ["25/08"] },
+                    { name: "الفصل الخامس", days: ["26/08"] },
+                    { name: "الفصل السادس", days: ["27/08"] },
+                    { name: "الفصل السابع", days: ["28/08"] },
+                    { name: "الفصل الثامن", days: ["29/08"] },
+                    { name: "الفصل التاسع", days: ["30/08"] },
+                    { name: "الفصل العاشر", days: ["31/08"] }
+                ]
+            },
+            islamic: {
+                title: "الإسلامية",
+                desc: "الطمأنينة والتأمل الروحي (مستوحى من الوهج الذهبي المقدس للـ Erdtree الكبرى)",
+                icon: "✨",
+                themeClass: "islamic-theme",
+                accentColor: "#b45309", // Warm Amber Gold
+                quote: "السكينة الروحية هي المنارة التي تحميك من الضياع في غياهب الظلمات.",
+                chapters: [
+                    { name: "مراجعة عامة", days: ["01/09", "02/09", "03/09"] }
+                ]
+            }
+        };
+
+        // State variables
+        let currentSubjectKey = "physics";
+        let currentChapterIndex = 0;
+        let completedDays = JSON.parse(localStorage.getItem('tarnished_completed_days')) || {};
+
+        // Load UI
+        function initApp() {
+            renderSubjectNavigation();
+            loadSubject(currentSubjectKey);
+            updateOverallProgress();
+        }
+
+        // Render Sidebar Navigation
+        function renderSubjectNavigation() {
+            const container = document.getElementById('subject-navigation');
+            container.innerHTML = '';
+
+            Object.keys(scheduleData).forEach(key => {
+                const sub = scheduleData[key];
+                const btn = document.createElement('button');
+                btn.className = `flex items-center gap-3 px-4 py-3 rounded-lg border text-right transition-all duration-300 w-full whitespace-nowrap lg:whitespace-normal elden-shadow glow-gold ${
+                    key === currentSubjectKey 
+                        ? 'bg-stone-900 border-amber-500/50 text-amber-400 font-bold' 
+                        : 'bg-stone-950/60 border-stone-800/60 text-stone-400'
+                }`;
+                btn.innerHTML = `
+                    <span class="text-xl">${sub.icon}</span>
+                    <span class="text-sm font-medium">${sub.title}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    currentSubjectKey = key;
+                    currentChapterIndex = 0;
+                    loadSubject(key);
+                    renderSubjectNavigation();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        // Load Selected Subject data into main screen
+        function loadSubject(key) {
+            const sub = scheduleData[key];
+            const activePage = document.getElementById('active-chapter-page');
+            
+            activePage.style.opacity = '0';
+            
+            setTimeout(() => {
+                document.getElementById('subject-title').innerText = sub.title;
+                document.getElementById('subject-desc').innerText = sub.desc;
+                document.getElementById('subject-icon').innerText = sub.icon;
+                document.getElementById('lore-quote').innerText = `"${sub.quote}"`;
+
+                // Color accent adapt dynamically
+                const banner = document.getElementById('subject-banner');
+                banner.style.borderColor = `${sub.accentColor}33`; // adding low opacity hex
+                
+                renderChapterTabs(sub.chapters);
+                renderActiveChapterPage(sub.chapters[currentChapterIndex]);
+                activePage.style.opacity = '1';
+            }, 150);
+        }
+
+        // Render Chapters Navigation Bar (as tabs)
+        function renderChapterTabs(chapters) {
+            const container = document.getElementById('chapter-navigation');
+            container.innerHTML = '';
+
+            chapters.forEach((chapter, idx) => {
+                const isActive = idx === currentChapterIndex;
+                const sub = scheduleData[currentSubjectKey];
+                const tabBtn = document.createElement('button');
+                
+                tabBtn.className = `px-3 py-1.5 text-xs rounded-md border transition-all duration-300 ${
+                    isActive 
+                        ? `font-bold text-stone-100 shadow-[0_0_8px_rgba(245,158,11,0.2)]` 
+                        : 'bg-stone-950/40 border-stone-900 text-stone-500 hover:text-stone-300'
+                }`;
+
+                // Inject dynamic background for active tab based on subject theme
+                if (isActive) {
+                    tabBtn.style.backgroundColor = `${sub.accentColor}33`;
+                    tabBtn.style.borderColor = sub.accentColor;
+                }
+
+                tabBtn.innerText = chapter.name;
+                tabBtn.addEventListener('click', () => {
+                    currentChapterIndex = idx;
+                    loadSubject(currentSubjectKey);
+                });
+                container.appendChild(tabBtn);
+            });
+        }
+
+        // Render Active Chapter's specific days (The Single Chapter View)
+        function renderActiveChapterPage(chapter) {
+            const grid = document.getElementById('days-grid');
+            grid.innerHTML = '';
+
+            if(!chapter) return;
+
+            const sub = scheduleData[currentSubjectKey];
+
+            chapter.days.forEach(day => {
+                const storageKey = `${currentSubjectKey}-${chapter.name}-${day}`;
+                const isCompleted = completedDays[storageKey] || false;
+
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-xl border flex flex-col justify-between items-start cursor-pointer transition-all duration-300 transform hover:-translate-y-0.5 elden-shadow ${
+                    isCompleted 
+                        ? 'border-amber-500/40 bg-amber-950/10' 
+                        : 'border-stone-800/80 bg-stone-900/40'
+                }`;
+                
+                // Card visual and text layout
+                card.innerHTML = `
+                    <div class="w-full flex justify-between items-start">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-mono font-bold tracking-wider ${isCompleted ? 'text-amber-400' : 'text-stone-500'}">اليوم المحدد:</span>
+                            <span class="text-sm font-black tracking-widest ${isCompleted ? 'text-amber-300' : 'text-stone-300'} font-[Cinzel]">${day}</span>
+                        </div>
+                        <!-- Site of grace toggle circle -->
+                        <div class="w-6 h-6 rounded-full border flex items-center justify-center transition-all duration-300 ${
+                            isCompleted 
+                                ? 'border-amber-500 bg-amber-500/20 shadow-[0_0_8px_rgba(245,158,11,0.5)]' 
+                                : 'border-stone-700 bg-stone-950'
+                        }">
+                            <div class="w-2.5 h-2.5 rounded-full transition-all duration-300 ${isCompleted ? 'bg-amber-400' : 'bg-transparent'}"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 w-full">
+                        <div class="text-xs text-stone-500 flex items-center justify-between">
+                            <span>الحالة الحالية:</span>
+                            <span class="font-bold ${isCompleted ? 'text-amber-400/90' : 'text-stone-600'}">
+                                ${isCompleted ? '✨ تم تفعيل النعمة (منجز)' : '⏳ غير مكتشف بعد'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+
+                // Dynamic border glow on card hover
+                card.addEventListener('mouseenter', () => {
+                    if (!isCompleted) card.style.borderColor = sub.accentColor;
+                });
+                card.addEventListener('mouseleave', () => {
+                    if (!isCompleted) card.style.borderColor = 'rgba(41, 37, 36, 0.8)';
+                });
+
+                // Toggle logic
+                card.addEventListener('click', () => {
+                    completedDays[storageKey] = !isCompleted;
+                    localStorage.setItem('tarnished_completed_days', JSON.stringify(completedDays));
+                    
+                    renderActiveChapterPage(chapter);
+                    updateOverallProgress();
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Calculate and update global progress bar
+        function updateOverallProgress() {
+            let totalDays = 0;
+            let checkedDays = 0;
+
+            Object.keys(scheduleData).forEach(sKey => {
+                scheduleData[sKey].chapters.forEach(chap => {
+                    chap.days.forEach(day => {
+                        totalDays++;
+                        const storageKey = `${sKey}-${chap.name}-${day}`;
+                        if (completedDays[storageKey]) {
+                            checkedDays++;
+                        }
+                    });
+                });
+            });
+
+            const percent = totalDays > 0 ? Math.round((checkedDays / totalDays) * 100) : 0;
+            document.getElementById('overall-percentage').innerText = `${percent}%`;
+            document.getElementById('overall-progress-bar').style.width = `${percent}%`;
+        }
+
+        // Run application
+        initApp();
+    </script>
+</body>
+</html>
